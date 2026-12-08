@@ -220,11 +220,12 @@ body {
 .list-h { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; font-weight: 500; margin: 6px 2px 8px; gap: 8px; }
 .list-h .sub { font-weight: 400; }
 
-/* 点名名单：左侧滚动列表 + 右侧大滑块 */
+/* 点名名单：网格排布（一行多个名字）+ 右侧大滑块 */
 .pick-wrap { position: relative; padding-right: 46px; }
 .pick-list {
-  max-height: 42vh; min-height: 150px; overflow-y: auto; -webkit-overflow-scrolling: touch;
-  scrollbar-width: none; border-top: 1px solid #F1F5F9;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 6px; align-content: start;
+  max-height: 46vh; min-height: 150px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  scrollbar-width: none; border-top: 1px solid #F1F5F9; padding-top: 6px;
 }
 .pick-list::-webkit-scrollbar { display: none; }
 .pick-bar {
@@ -242,30 +243,29 @@ body {
 .pick-thumb.drag { background: #94A3B8; cursor: grabbing; }
 .pick-thumb i { display: block; width: 14px; height: 2px; border-radius: 2px; background: rgba(255,255,255,.9); }
 
-/* 名单行收紧：一屏能显示更多学生，边测边点名时少滚动 */
+/* 名单网格卡片：一行多个名字（宽屏4个 / 窄屏自动3个），点名字即录成绩 */
 .prow {
-  width: 100%; display: grid; grid-template-columns: 28px 1fr 40px 64px; gap: 5px; align-items: center;
-  padding: 6px 8px; border: none; border-bottom: 1px solid #F1F5F9; background: #fff;
-  font-family: inherit; text-align: left; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; min-width: 0; min-height: 64px; padding: 7px 3px 6px;
+  border: 1px solid #E7ECF3; border-radius: 10px; background: #fff;
+  font-family: inherit; text-align: center; cursor: pointer;
 }
-.prow:active { background: #F1F5F9; }
-.prow.done { background: #F7FDF9; }
-.prow .pnm { font-size: 15px; font-weight: 500; display: flex; align-items: center; gap: 5px; overflow: hidden; white-space: nowrap; }
-.prow .pno { font-size: 11.5px; color: #9AA4B5; text-align: right; }
-.prow .pval { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; font-size: 14px; text-align: right; color: #9AA4B5; }
+.prow:active { background: #EEF4FF; }
+.prow.done { background: #F0FDF6; border-color: #BBF7D0; }
+.prow .pnm { width: 100%; font-size: 14px; font-weight: 500; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px; line-height: 1.25; }
+.prow .pno { display: none; }
+.prow .pval { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; font-size: 12px; text-align: center; color: #9AA4B5; line-height: 1.2; }
 .prow .pval.ok { color: #15803D; font-weight: 600; }
 .prow .pval.none { color: #C3CBD9; }
 .prow .ord {
-  font-style: normal; font-size: 10.5px; color: #1D4ED8; background: #E8EFFD;
-  padding: 1px 5px; border-radius: 5px; flex: none;
+  font-style: normal; font-size: 9.5px; color: #1D4ED8; background: #E8EFFD;
+  padding: 0 3px; border-radius: 4px; flex: none;
 }
-.prow .dtag {
-  font-style: normal; font-size: 10px; color: #15803D; background: #DCFCE7;
-  padding: 1px 5px; border-radius: 5px; flex: none;
-}
+.prow .dtag { display: none; }
+.pick-list .empty { grid-column: 1 / -1; }
 .dot {
-  width: 24px; height: 24px; border-radius: 50%; flex: none; display: flex;
-  align-items: center; justify-content: center; font-size: 12px; font-weight: 500; color: #fff; background: #94A3B8;
+  width: 22px; height: 22px; border-radius: 50%; flex: none; display: flex;
+  align-items: center; justify-content: center; font-size: 11px; font-weight: 500; color: #fff; background: #94A3B8;
 }
 .dot.m { background: #3B82F6; }
 .dot.f { background: #EC4899; }
