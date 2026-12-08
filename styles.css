@@ -16,10 +16,11 @@ body {
 
 /* 顶部项目选择条（横向滑动，常驻；未选时高亮提示） */
 .projbar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
-/* 首页只用卡片里的「年级 / 班级 + 项目」下拉，顶部这组（班级名 + 项目下拉）在首页不重复显示；
-   切到测试 / 排名 / 总表 / 名单页时顶部项目下拉照常出现 */
-body[data-tab="home"] .hd-row,
-body[data-tab="home"] .projbar { display: none !important; }
+/* 年级 / 班级 / 项目只在首页卡片里选一次即可；顶部这组在所有页面都不再重复显示。
+   性别切换（.gseg）保留，测试时仍要分男女。
+   注：这里只隐藏显示，DOM 元素仍在，选班 / 选项目的数据同步不受影响。 */
+.hd-row,
+.projbar { display: none !important; }
 .projbar::-webkit-scrollbar { display: none; }
 .proj-chip {
   flex: 0 0 auto; appearance: none; border: 1px solid #D8DEE9; background: #F4F6FA;
@@ -222,7 +223,7 @@ body[data-tab="home"] .projbar { display: none !important; }
 /* 点名名单：左侧滚动列表 + 右侧大滑块 */
 .pick-wrap { position: relative; padding-right: 46px; }
 .pick-list {
-  max-height: 34vh; min-height: 150px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  max-height: 42vh; min-height: 150px; overflow-y: auto; -webkit-overflow-scrolling: touch;
   scrollbar-width: none; border-top: 1px solid #F1F5F9;
 }
 .pick-list::-webkit-scrollbar { display: none; }
@@ -241,14 +242,15 @@ body[data-tab="home"] .projbar { display: none !important; }
 .pick-thumb.drag { background: #94A3B8; cursor: grabbing; }
 .pick-thumb i { display: block; width: 14px; height: 2px; border-radius: 2px; background: rgba(255,255,255,.9); }
 
+/* 名单行收紧：一屏能显示更多学生，边测边点名时少滚动 */
 .prow {
-  width: 100%; display: grid; grid-template-columns: 32px 1fr 44px 70px; gap: 6px; align-items: center;
-  padding: 11px 8px; border: none; border-bottom: 1px solid #F1F5F9; background: #fff;
+  width: 100%; display: grid; grid-template-columns: 28px 1fr 40px 64px; gap: 5px; align-items: center;
+  padding: 6px 8px; border: none; border-bottom: 1px solid #F1F5F9; background: #fff;
   font-family: inherit; text-align: left; cursor: pointer;
 }
 .prow:active { background: #F1F5F9; }
 .prow.done { background: #F7FDF9; }
-.prow .pnm { font-size: 16px; font-weight: 500; display: flex; align-items: center; gap: 5px; overflow: hidden; white-space: nowrap; }
+.prow .pnm { font-size: 15px; font-weight: 500; display: flex; align-items: center; gap: 5px; overflow: hidden; white-space: nowrap; }
 .prow .pno { font-size: 11.5px; color: #9AA4B5; text-align: right; }
 .prow .pval { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; font-size: 14px; text-align: right; color: #9AA4B5; }
 .prow .pval.ok { color: #15803D; font-weight: 600; }
@@ -262,8 +264,8 @@ body[data-tab="home"] .projbar { display: none !important; }
   padding: 1px 5px; border-radius: 5px; flex: none;
 }
 .dot {
-  width: 28px; height: 28px; border-radius: 50%; flex: none; display: flex;
-  align-items: center; justify-content: center; font-size: 13px; font-weight: 500; color: #fff; background: #94A3B8;
+  width: 24px; height: 24px; border-radius: 50%; flex: none; display: flex;
+  align-items: center; justify-content: center; font-size: 12px; font-weight: 500; color: #fff; background: #94A3B8;
 }
 .dot.m { background: #3B82F6; }
 .dot.f { background: #EC4899; }
