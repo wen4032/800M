@@ -2445,9 +2445,31 @@
   }
 
   function downloadTemplate() {
-    var lines = ['学号,姓名,性别,成绩', '01,张三,男,7.85', '02,李四,女,9.15', '03,王五,男,8.40'];
-    downloadCsv('体测名单模板.csv', lines.join('\r\n'));
-    toast('模板已下载');
+    var rows = [
+      ['学号', '姓名', '性别', '成绩'],
+      ['01', '张三', '男', '7.85'],
+      ['02', '李四', '女', '9.15'],
+      ['03', '王五', '男', '8.40']
+    ];
+    var csvFallback = function () {
+      downloadCsv('体测名单模板.csv', rows.map(function (r) { return r.join(','); }).join('\r\n'));
+      toast('Excel 组件没加载成功，已下载 CSV 模板');
+    };
+    var make = function () {
+      try {
+        var wb = XLSX.utils.book_new();
+        var ws = XLSX.utils.aoa_to_sheet(rows);
+        XLSX.utils.book_append_sheet(wb, ws, '名单');
+        XLSX.writeFile(wb, '体测名单模板.xlsx');
+        toast('Excel 模板已下载');
+      } catch (e) { csvFallback(); }
+    };
+    if (typeof XLSX === 'undefined') {
+      setMsg('正在加载 Excel 组件…', '');
+      ensureXLSX(make);
+      return;
+    }
+    make();
   }
 
   /* ================= 备份 / 恢复 / 合并 ================= */
