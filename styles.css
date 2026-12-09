@@ -220,39 +220,39 @@ body {
 .list-h { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; font-weight: 500; margin: 6px 2px 8px; gap: 8px; }
 .list-h .sub { font-weight: 400; }
 
-/* 点名名单：网格排布（一行多个名字）+ 右侧大滑块 */
-.pick-wrap { position: relative; padding-right: 46px; }
+/* 点名名单：网格排布（固定一行 5 个名字）+ 右侧细滑块 */
+.pick-wrap { position: relative; padding-right: 28px; }
 .pick-list {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 6px; align-content: start;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; align-content: start;
   max-height: 46vh; min-height: 150px; overflow-y: auto; -webkit-overflow-scrolling: touch;
   scrollbar-width: none; border-top: 1px solid #F1F5F9; padding-top: 6px;
 }
 .pick-list::-webkit-scrollbar { display: none; }
 .pick-bar {
-  position: absolute; right: 0; top: 0; bottom: 0; width: 42px;
-  background: #F1F4F9; border-radius: 12px; touch-action: none; cursor: pointer;
+  position: absolute; right: 0; top: 0; bottom: 0; width: 24px;
+  background: #EFF3F8; border-radius: 8px; touch-action: none; cursor: pointer;
   overflow: hidden;
 }
 .pick-bar.off { display: none; }
 .pick-thumb {
-  position: absolute; left: 0; top: 0; width: 42px; min-height: 64px;
-  background: #C3CCDA; border-radius: 12px; touch-action: none; cursor: grab;
+  position: absolute; left: 0; top: 0; width: 24px; min-height: 40px;
+  background: #CBD5E1; border-radius: 8px; touch-action: none; cursor: grab;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.5);
 }
 .pick-thumb.drag { background: #94A3B8; cursor: grabbing; }
-.pick-thumb i { display: block; width: 14px; height: 2px; border-radius: 2px; background: rgba(255,255,255,.9); }
+.pick-thumb i { display: block; width: 10px; height: 2px; border-radius: 2px; background: rgba(255,255,255,.9); }
 
-/* 名单网格卡片：一行多个名字（宽屏4个 / 窄屏自动3个），点名字即录成绩 */
+/* 名单网格卡片：固定一行 5 个名字，点名字即录成绩 */
 .prow {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 3px; min-width: 0; min-height: 64px; padding: 7px 3px 6px;
+  gap: 3px; min-width: 0; min-height: 62px; padding: 6px 2px 5px;
   border: 1px solid #E7ECF3; border-radius: 10px; background: #fff;
   font-family: inherit; text-align: center; cursor: pointer;
 }
 .prow:active { background: #EEF4FF; }
 .prow.done { background: #F0FDF6; border-color: #BBF7D0; }
-.prow .pnm { width: 100%; font-size: 14px; font-weight: 500; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px; line-height: 1.25; }
+.prow .pnm { width: 100%; font-size: 13px; font-weight: 500; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px; line-height: 1.25; }
 .prow .pno { display: none; }
 .prow .pval { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; font-size: 12px; text-align: center; color: #9AA4B5; line-height: 1.2; }
 .prow .pval.ok { color: #15803D; font-weight: 600; }
@@ -264,8 +264,8 @@ body {
 .prow .dtag { display: none; }
 .pick-list .empty { grid-column: 1 / -1; }
 .dot {
-  width: 22px; height: 22px; border-radius: 50%; flex: none; display: flex;
-  align-items: center; justify-content: center; font-size: 11px; font-weight: 500; color: #fff; background: #94A3B8;
+  width: 20px; height: 20px; border-radius: 50%; flex: none; display: flex;
+  align-items: center; justify-content: center; font-size: 10px; font-weight: 500; color: #fff; background: #94A3B8;
 }
 .dot.m { background: #3B82F6; }
 .dot.f { background: #EC4899; }

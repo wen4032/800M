@@ -604,7 +604,7 @@
     var trackH = bar.clientHeight || 0;
     if (!trackH) return;
     var h = Math.round(trackH * ch / sh);
-    if (h < 64) h = 64;
+    if (h < 40) h = 40;
     if (h > trackH) h = trackH;
     thumb.style.height = h + 'px';
     var max = trackH - h;
