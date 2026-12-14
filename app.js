@@ -110,6 +110,8 @@
   }
 
   function byNo(a, b) {
+    var t = String(a.name == null ? '' : a.name).localeCompare(String(b.name == null ? '' : b.name), 'zh');
+    if (t) return t;
     return String(a.no == null ? '' : a.no).localeCompare(String(b.no == null ? '' : b.no), 'zh', { numeric: true });
   }
 
