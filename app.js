@@ -1905,12 +1905,13 @@
   function renderRank() {
     var pid = curPid(), p = P.get(pid), st = pst();
     var rows = roundRows(true);
-    var title, sub;
+    var title, sub, bestMode = false;
 
     if (rows.length) {
       title = p.name + ' · 第 ' + st.round + ' 轮';
       sub = rows.filter(function (r) { return !r.foul; }).length + ' 人有成绩';
     } else {
+      bestMode = true;
       rows = bestRows(true);
       title = p.name + ' · 最好成绩排行';
       sub = rows.length + ' 人';
@@ -1953,10 +1954,39 @@
           '<span class="tm' + (r.foul ? ' bad' : '') + '">' + (r.foul ? '犯规' : P.fmt(pid, r.v)) + '</span>' +
           '<span class="rk2">' + (sc ? scTag(sc) : '—') + '</span>' +
           '<span class="tot' + tc + '">' + (tt ? fmtAvg(tt.total) : '—') + '</span>' +
+          (bestMode ? '<button class="rank-del" data-sid="' + r.sid + '" title="删除这条成绩">×</button>' : '') +
         '</div>';
       });
     });
     box.innerHTML = html;
+    Array.prototype.forEach.call(box.querySelectorAll('.rank-del'), function (btn) {
+      btn.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        var sid = btn.getAttribute('data-sid');
+        var stuObj = stu(sid);
+        if (!stuObj) return;
+        var arr = recs(stuObj, pid);
+        var bestVal = bestOf(stuObj, pid);
+        if (bestVal == null || !arr.length) return;
+        var idx = -1;
+        for (var i = 0; i < arr.length; i++) {
+          var rec = arr[i];
+          if (rec && !rec.foul && typeof rec.v === 'number' && isFinite(rec.v) && Math.abs(rec.v - bestVal) < 1e-9) { idx = i; break; }
+        }
+        if (idx < 0) return;
+        ask({
+          title: '删除成绩',
+          body: '删除「' + esc(stuObj.name) + '」在' + esc(p.name) + '的最好成绩 <b>' + P.fmt(pid, bestVal) + '</b> ？<br>删除后第二好的成绩会自动顶上来。',
+          ok: '删除', cancel: '取消'
+        }).then(function (ok) {
+          if (!ok) return;
+          arr.splice(idx, 1);
+          save();
+          renderAll();
+          toast('已删除，第二好的成绩已顶上');
+        });
+      });
+    });
   }
 
   function renderStat() {
@@ -2017,6 +2047,9 @@
     var body = '<tbody>';
     var order = c.students.slice().sort(function (a, b) {
       if (a.gender !== b.gender) return a.gender === '男' ? -1 : 1;
+      var ta = totalOf(a), tb = totalOf(b);
+      var va = ta ? ta.total : 0, vb = tb ? tb.total : 0;
+      if (Math.abs(vb - va) > 1e-9) return vb - va;
       return byNo(a, b);
     });
     var curG = '';
@@ -2416,6 +2449,9 @@
 
     c.students.slice().sort(function (a, b) {
       if (a.gender !== b.gender) return a.gender === '男' ? -1 : 1;
+      var ta = totalOf(a), tb = totalOf(b);
+      var va = ta ? ta.total : 0, vb = tb ? tb.total : 0;
+      if (Math.abs(vb - va) > 1e-9) return vb - va;
       return byNo(a, b);
     }).forEach(function (s) {
       var row = [s.name, s.gender, s.no || ''];
