@@ -1902,12 +1902,24 @@
 
   /* ================= 排名页 ================= */
 
+  var rankMode = 'best';
+
+  function rankRecordIndex(row, pid) {
+    var s = stu(row.sid), arr = s ? recs(s, pid) : [];
+    if (row.raw) return arr.indexOf(row.raw);
+    for (var i = arr.length - 1; i >= 0; i--) {
+      if (arr[i] && !arr[i].foul && arr[i].v === row.v) return i;
+    }
+    return -1;
+  }
+
   function renderRank() {
     var pid = curPid(), p = P.get(pid), st = pst();
-    var rows = roundRows(true);
-    var title, sub, bestMode = false;
+    var bestMode = rankMode !== 'round';
+    var rows = bestMode ? bestRows(true) : roundRows(true);
+    var title, sub;
 
-    if (rows.length) {
+    if (!bestMode) {
       title = p.name + ' · 第 ' + st.round + ' 轮';
       sub = rows.filter(function (r) { return !r.foul; }).length + ' 人有成绩';
     } else {
@@ -1954,36 +1966,33 @@
           '<span class="tm' + (r.foul ? ' bad' : '') + '">' + (r.foul ? '犯规' : P.fmt(pid, r.v)) + '</span>' +
           '<span class="rk2">' + (sc ? scTag(sc) : '—') + '</span>' +
           '<span class="tot' + tc + '">' + (tt ? fmtAvg(tt.total) : '—') + '</span>' +
-          (bestMode ? '<button class="rank-del" data-sid="' + r.sid + '" title="删除这条成绩">×</button>' : '') +
+          '<button type="button" class="rank-del" data-sid="' + esc(r.sid) + '" data-index="' + rankRecordIndex(r, pid) + '" title="删除这条成绩" aria-label="删除' + esc(r.name) + '的这条成绩">删除</button>' +
         '</div>';
       });
     });
     box.innerHTML = html;
+    var classId = cls().id;
     Array.prototype.forEach.call(box.querySelectorAll('.rank-del'), function (btn) {
       btn.addEventListener('click', function (ev) {
         ev.stopPropagation();
-        var sid = btn.getAttribute('data-sid');
-        var stuObj = stu(sid);
+        var sid = btn.getAttribute('data-sid'), stuObj = stu(sid);
         if (!stuObj) return;
-        var arr = recs(stuObj, pid);
-        var bestVal = bestOf(stuObj, pid);
-        if (bestVal == null || !arr.length) return;
-        var idx = -1;
-        for (var i = 0; i < arr.length; i++) {
-          var rec = arr[i];
-          if (rec && !rec.foul && typeof rec.v === 'number' && isFinite(rec.v) && Math.abs(rec.v - bestVal) < 1e-9) { idx = i; break; }
-        }
-        if (idx < 0) return;
+        var arr = recs(stuObj, pid), idx = Number(btn.getAttribute('data-index'));
+        var rec = arr[idx];
+        if (!rec || idx < 0) return;
         ask({
           title: '删除成绩',
-          body: '删除「' + esc(stuObj.name) + '」在' + esc(p.name) + '的最好成绩 <b>' + P.fmt(pid, bestVal) + '</b> ？<br>删除后第二好的成绩会自动顶上来。',
+          body: '删除「' + esc(stuObj.name) + '」在' + esc(p.name) + '的' + (bestMode ? '最好' : '本轮') + '成绩 <b>' + (rec.foul ? '犯规' : P.fmt(pid, rec.v)) + '</b>？<br>只删除这一条记录；其余记录保留，最好成绩和总表自动重算。',
           ok: '删除', cancel: '取消'
         }).then(function (ok) {
           if (!ok) return;
-          arr.splice(idx, 1);
+          if (cls().id !== classId || curPid() !== pid || stu(sid) !== stuObj) { toast('班级或项目已变化，请重新操作'); return; }
+          var records = recs(stuObj, pid), currentIndex = records.indexOf(rec);
+          if (currentIndex < 0) { toast('这条记录已变化，请重新操作'); return; }
+          records.splice(currentIndex, 1);
           save();
           renderAll();
-          toast('已删除，第二好的成绩已顶上');
+          toast(bestOf(stuObj, pid) == null ? '已删除，该项目暂无有效成绩' : '已删除，最好成绩和总表已更新');
         });
       });
     });
@@ -2421,9 +2430,8 @@
 
   function exportRankCsv() {
     var pid = curPid(), p = P.get(pid), st = pst();
-    var rows = roundRows();
-    var label = '第' + st.round + '轮';
-    if (!rows.length) { rows = bestRows(); label = '最好成绩'; }
+    var rows = rankMode === 'round' ? roundRows(true) : bestRows(true);
+    var label = rankMode === 'round' ? '第' + st.round + '轮' : '最好成绩';
     if (!rows.length) { toast('没有可导出的成绩'); return; }
 
     var unitHead = p.unit ? '(' + p.unit + ')' : '';
@@ -3295,6 +3303,10 @@
   };
 
   function startAll() {
+    if ($('rankMode')) $('rankMode').addEventListener('change', function () {
+      rankMode = this.value;
+      renderRank();
+    });
     DB = load();
     if (!P.has(DB.activeProject)) DB.activeProject = 'sprint50';
     DB.projPicked = false;                 // 每次进软件都必须手动选项目（防误测错项）

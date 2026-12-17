@@ -1,5 +1,5 @@
 /* sw.js —— 离线可用（网络优先，断网回落到缓存） */
-var CACHE = 'wensmile-score-v10';   // v10：取消人数/班数限制后，强制手机端拉取新代码
+var CACHE = 'wensmile-score-v20261217-1240'; // 排名删除与总表修复，更新离线缓存
 var SHARECODE = 'CHZSSC6P7N';
 var Q = '?sharecode=' + SHARECODE;
 
@@ -37,7 +37,7 @@ self.addEventListener('activate', function (e) {
   e.waitUntil(
     caches.keys().then(function (ks) {
       return Promise.all(ks.map(function (k) {
-        return k === CACHE ? null : caches.delete(k);
+        return k !== CACHE && k.indexOf('wensmile-score-') === 0 ? caches.delete(k) : null;
       }));
     }).then(function () { return self.clients.claim(); })
   );
